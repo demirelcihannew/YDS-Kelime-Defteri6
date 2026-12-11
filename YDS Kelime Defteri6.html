@@ -167,7 +167,7 @@ footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--rule);color:v
   </footer>
 </div>
 
-<script src="yds-review-vocabulary.js"></script>
+<script src="yds-review-vocabulary-new.js"></script>
 <script>
 const DATA=[{
  id:1,label:"Gün 1",date:"8 Ekim 2026",
@@ -1670,7 +1670,6 @@ function entry(w){
   return `<article class="entry ${st==="known"?"known":st==="hard"?"hard":""}">
     <div class="hd">
       <div><div class="word">${esc(w.w)}<span class="pos">${esc(w.pos)}</span>${sayBtn(w.w)}</div>
-      <div><div class="word">${esc(w.w)}<span class="pos">${esc(w.pos)}</span>${sayBtn(w.w)}</div>
       <div class="ipa">${esc(w.ipa)}</div></div>
       <div class="marks">
         <button class="mark ${st==="known"?"on-ok":""}" data-m="known" data-w="${esc(w.w)}">✓ Biliyorum</button>
@@ -1682,7 +1681,6 @@ function entry(w){
     <div class="pills">${w.syn.map(s=>`<span class="pill">${esc(s)}</span>`).join("")}
       ${w.ant.map(s=>`<span class="pill anti">≠ ${esc(s)}</span>`).join("")}</div>
     <div class="rowlbl">Örnek cümleler</div>
-    ${w.ex.map(e=>`<div class="ex"><div class="en">${bold(e.en)}${sayBtn(plain(e.en),"bare")}</div><div class="trn">${esc(e.tr)}</div></div>`).join("")}
     ${w.ex.map(e=>`<div class="ex"><div class="en">${bold(e.en)}${sayBtn(plain(e.en),"bare")}</div><div class="trn">${esc(e.tr)}</div></div>`).join("")}
     ${w.fam.length?`<div class="rowlbl">Kelime ailesi</div>
     <div class="fam">${w.fam.map(f=>`<i>${esc(f.split(" ")[0])}</i> ${esc(f.slice(f.indexOf(" ")+1))}`).join(" · ")}</div>`:""}

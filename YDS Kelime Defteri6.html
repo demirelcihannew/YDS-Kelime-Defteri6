@@ -110,6 +110,16 @@ h1{font-family:var(--display);font-size:1.45rem;font-weight:600;margin:0;letter-
 .face .sub{font-size:.86rem;color:var(--muted)}
 .hintline{font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .counter{font-family:var(--mono);font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.study-summary{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--surface-2);border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:.84rem}
+.study-summary strong{font-family:var(--mono);font-size:.9rem}
+.study-type{font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.answer-actions{display:flex;gap:8px;flex-wrap:wrap}
+.answer-btn{flex:1 1 135px;border:1px solid var(--rule);background:var(--surface);border-radius:7px;padding:9px 12px;font-size:.84rem}
+.answer-btn.known{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.answer-btn.hard{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+.answer-btn.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.answer-btn:disabled{opacity:.45;cursor:default}
+.storage-warning{background:var(--bad-soft);color:var(--bad);border-radius:7px;padding:9px 11px;font-size:.82rem;margin-bottom:12px}
 
 /* ——— test ——— */
 .qcard{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:18px}
@@ -153,10 +163,11 @@ footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--rule);color:v
   <div id="view"></div>
   <footer>
     <span id="note">Hoparlör düğmesi kelimeyi ve örnek cümleyi okur.</span>
-    İlerleme bu tarayıcıda saklanır. Yeni kelime listesi verdiğinde yeni bir gün olarak eklenir.
+    İlerleme bu tarayıcıda saklanır. Tekrar Planı, Kartlar bölümünden bağımsızdır.
   </footer>
 </div>
 
+<script src="yds-review-vocabulary.js"></script>
 <script>
 const DATA=[{
  id:1,label:"Gün 1",date:"8 Ekim 2026",
@@ -1288,76 +1299,332 @@ const DATA=[{
 
 
 
+/*
 const MODES=[{id:"ogren",t:"Öğren"},{id:"kart",t:"Kartlar"},{id:"test",t:"Test"},{id:"zor",t:"Zorlandıklarım"}];
+]},
+{
+ id:7,label:"Gün 7",date:"30 Kasım 2026",
+ words:[
+ {w:"deem",pos:"f.",ipa:"/diːm/",tr:["saymak, addetmek, kabul etmek","görmek, değerlendirmek"],
+  syn:["consider","regard","judge","reckon"],ant:[],
+  fam:["deemed (sıf.) sayılan, addedilen"],
+  ex:[{en:"The court {{deemed}} the evidence inadmissible.",tr:"Mahkeme kanıtı kabul edilemez saydı."},
+      {en:"Any application received after Friday will be {{deemed}} invalid.",tr:"Cumadan sonra gelen her başvuru geçersiz sayılacak."}],
+  tip:"Kalıp: deem sth (to be) + sıfat/isim. Resmî ve hukuki dilin kelimesidir; consider ile aynı yapıyı alır."},
+
+ {w:"be mistaken for",pos:"f. (edilgen kalıp)",ipa:"/mɪˈsteɪkən fɔː/",tr:["ile karıştırılmak","yanlışlıkla ... sanılmak"],
+  syn:["be confused with","be taken for"],ant:[],
+  fam:["mistake (f.) karıştırmak; (i.) hata","mistakenly (zf.) yanlışlıkla"],
+  ex:[{en:"The comet was at first {{mistaken for}} an aircraft.",tr:"Kuyruklu yıldız ilk başta bir uçak sanıldı."},
+      {en:"She is often {{mistaken for}} her twin sister.",tr:"Sık sık ikiz kardeşiyle karıştırılır."}],
+  tip:"Etken hâli: mistake A FOR B = A'yı B sanmak. Sınavda daha çok edilgen hâliyle çıkar ve edatı hep FOR'dur."},
+
+ {w:"imprint on",pos:"f.",ipa:"/ɪmˈprɪnt ɒn/",tr:["(zihne) kazımak, iz bırakmak","(biyoloji) damgalanmak"],
+  syn:["engrave","etch","fix in"],ant:["erase","efface"],
+  fam:["imprint (i.) iz, damga","imprinting (i.) damgalanma"],
+  ex:[{en:"The image was permanently {{imprinted on}} her memory.",tr:"Görüntü belleğine kalıcı olarak kazındı."},
+      {en:"Newly hatched ducklings {{imprint on}} the first moving object they see.",tr:"Yeni çıkmış ördek yavruları gördükleri ilk hareketli nesneye damgalanır."}],
+  tip:"İki alanda da çıkar: zihinde iz bırakmak ve hayvan davranışındaki “imprinting” (damgalanma)."},
+
+ {w:"pull down",pos:"f. (öbek)",ipa:"/ˌpʊl ˈdaʊn/",tr:["yıkmak, yerle bir etmek","indirmek, aşağı çekmek"],
+  syn:["demolish","tear down","knock down"],ant:["erect","put up","construct"],
+  fam:["pull up (f.) durmak; azarlamak","pull through (f.) atlatmak, iyileşmek"],
+  ex:[{en:"The old terminal was {{pulled down}} to make way for a car park.",tr:"Eski terminal bir otoparka yer açmak için yıkıldı."},
+      {en:"Protesters {{pulled down}} the statue overnight.",tr:"Protestocular heykeli bir gecede yıktı."}],
+  tip:"Bina için demolish ile eşdeğerdir. Tam zıttı put up (inşa etmek). Ayrılabilir: pull it down."},
+
+ {w:"be charged with",pos:"f. (edilgen kalıp)",ipa:"/tʃɑːdʒd wɪð/",tr:["ile suçlanmak, hakkında dava açılmak","ile görevlendirilmek, sorumluluğu verilmek"],
+  syn:["be accused of","be entrusted with","be tasked with"],ant:["be acquitted","be cleared"],
+  fam:["charge (i.) suçlama; ücret","charge (f.) suçlamak; ücret almak; şarj etmek"],
+  ex:[{en:"Two officials were {{charged with}} accepting bribes.",tr:"İki yetkili rüşvet almakla suçlandı."},
+      {en:"The committee is {{charged with}} reviewing the entire syllabus.",tr:"Komite, tüm müfredatı gözden geçirmekle görevlendirildi."}],
+  tip:"Neredeyse zıt iki anlamı var: suçlanmak ve görev verilmek. Edat farkına dikkat: accuse OF ama charge WITH."},
+
+ {w:"turn down",pos:"f. (öbek)",ipa:"/ˌtɜːn ˈdaʊn/",tr:["reddetmek, geri çevirmek","(ses, ısı) kısmak"],
+  syn:["reject","decline","refuse","rebuff"],ant:["accept","approve","turn up"],
+  fam:["turn up (f.) çıkagelmek; sesi açmak","turn out (f.) olduğu ortaya çıkmak"],
+  ex:[{en:"She {{turned down}} the offer without a moment's hesitation.",tr:"Teklifi bir an bile tereddüt etmeden reddetti."},
+      {en:"Could you {{turn down}} the music a little?",tr:"Müziği biraz kısabilir misin?"}],
+  tip:"Gün 3'teki decline ile eş anlamlı; ikisi birlikte şık olur. Ayrılabilir: turn the offer down / turn it down."},
+
+ {w:"competent",pos:"sıf.",ipa:"/ˈkɒmpɪtənt/",tr:["yetkin, ehil, işinin ehli","yeterli, kabul edilebilir düzeyde"],
+  syn:["capable","proficient","qualified","adept"],ant:["incompetent","inept","unqualified"],
+  fam:["competence (i.) yetkinlik, ehliyet","competently (zf.) ustalıkla"],
+  ex:[{en:"The report was produced by a highly {{competent}} team.",tr:"Rapor son derece yetkin bir ekip tarafından hazırlandı."},
+      {en:"He is perfectly {{competent}} to handle the negotiation alone.",tr:"Müzakereyi tek başına yürütecek yetkinliğe fazlasıyla sahip."}],
+  tip:"KARIŞTIRMA: competent (yetkin) ≠ competitive (rekabetçi). Kalıpları: competent AT/IN sth, competent TO DO sth."},
+
+ {w:"overlook",pos:"f.",ipa:"/ˌəʊvəˈlʊk/",tr:["gözden kaçırmak, atlamak","görmezden gelmek, göz yummak","(manzaraya) bakmak, tepeden görmek"],
+  syn:["miss","neglect","disregard","face"],ant:["notice","spot","heed"],
+  fam:["oversight (i.) gözden kaçırma; denetim","overlooked (sıf.) gözden kaçmış"],
+  ex:[{en:"Earlier studies {{overlooked}} the role of diet entirely.",tr:"Önceki çalışmalar beslenmenin rolünü tamamen gözden kaçırdı."},
+      {en:"The balcony {{overlooks}} the old harbour.",tr:"Balkon eski limana bakıyor."}],
+  tip:"Üç anlamı da çıkar. İsim hâli çift anlamlıdır: oversight hem “gözden kaçırma” hem “denetim, gözetim” demektir."},
+
+ {w:"predict",pos:"f.",ipa:"/prɪˈdɪkt/",tr:["tahmin etmek, öngörmek","önceden bildirmek"],
+  syn:["forecast","foresee","anticipate","project"],ant:[],
+  fam:["prediction (i.) tahmin","predictable (sıf.) tahmin edilebilir","unpredictable (sıf.) öngörülemez"],
+  ex:[{en:"The model {{predicts}} a sharp rise in sea levels by 2100.",tr:"Model 2100'e kadar deniz seviyelerinde keskin bir yükseliş öngörüyor."},
+      {en:"No one could have {{predicted}} such a violent reaction.",tr:"Kimse bu kadar şiddetli bir tepkiyi öngöremezdi."}],
+  tip:"Gün 1'deki anticipate ile eş anlamlı ama anticipate ayrıca “önceden tedbir almak” demektir; predict yalnızca tahmindir."},
+
+ {w:"latitude",pos:"i.",ipa:"/ˈlætɪtjuːd/",tr:["enlem","hareket serbestliği, inisiyatif alanı"],
+  syn:["leeway","freedom","scope","discretion"],ant:["constraint","restriction"],
+  fam:["longitude (i.) boylam","latitudinal (sıf.) enlemsel"],
+  ex:[{en:"Species diversity declines as {{latitude}} increases.",tr:"Tür çeşitliliği enlem arttıkça azalır."},
+      {en:"Teachers are given considerable {{latitude}} in choosing materials.",tr:"Öğretmenlere materyal seçiminde hatırı sayılır bir serbestlik tanınıyor."}],
+  tip:"İkinci anlamı tuzaktır: “serbestlik, takdir alanı”. Coğrafyadaki çifti longitude (boylam)."},
+
+ {w:"steer",pos:"f.",ipa:"/stɪə/",tr:["yönlendirmek, dümen kullanmak","(konuşmayı, süreci) yönlendirmek"],
+  syn:["guide","direct","navigate","pilot"],ant:[],
+  fam:["steering (i.) direksiyon; yönlendirme","steer clear of (f.) -den uzak durmak"],
+  ex:[{en:"The captain {{steered}} the vessel through the narrow channel.",tr:"Kaptan gemiyi dar kanaldan geçirdi."},
+      {en:"She skilfully {{steered}} the discussion away from politics.",tr:"Tartışmayı ustalıkla siyasetten uzaklaştırdı."}],
+  tip:"Deyimi ezberle: steer clear OF sth = -den uzak durmak. Mecazi kullanımı sınavda daha sık çıkar."},
+
+ {w:"coastline",pos:"i.",ipa:"/ˈkəʊstlaɪn/",tr:["kıyı şeridi, sahil hattı"],
+  syn:["shoreline","seaboard","coast"],ant:["hinterland","inland"],
+  fam:["coastal (sıf.) kıyıya ait","coast (i.) kıyı, sahil"],
+  ex:[{en:"Erosion has reshaped the {{coastline}} over two centuries.",tr:"Erozyon kıyı şeridini iki yüzyıl içinde yeniden biçimlendirdi."},
+      {en:"The country has a {{coastline}} of nearly eight thousand kilometres.",tr:"Ülkenin neredeyse sekiz bin kilometrelik bir kıyı şeridi var."}],
+  tip:"Gün 6'daki shore ile aynı alandan: coastline hattın tamamını, shore suyun hemen kıyısını anlatır."},
+
+ {w:"enterprise",pos:"i.",ipa:"/ˈentəpraɪz/",tr:["girişim, teşebbüs","işletme, şirket","girişimcilik ruhu, atılganlık"],
+  syn:["venture","undertaking","initiative","firm"],ant:["inertia"],
+  fam:["enterprising (sıf.) girişimci, atılgan","entrepreneur (i.) girişimci"],
+  ex:[{en:"The scheme was a risky commercial {{enterprise}} from the start.",tr:"Plan en başından riskli bir ticari girişimdi."},
+      {en:"Small and medium-sized {{enterprises}} employ most of the workforce.",tr:"Küçük ve orta ölçekli işletmeler iş gücünün çoğunu istihdam ediyor."}],
+  tip:"Üç anlamı da çıkar: proje, şirket ve kişilik özelliği. Kalıplar: free enterprise, a man of great enterprise."},
+
+ {w:"conduct",pos:"f./i.",ipa:"/kənˈdʌkt/ (f.) · /ˈkɒndʌkt/ (i.)",tr:["(f.) yürütmek, gerçekleştirmek","(f.) iletmek (ısı, elektrik)","(i.) davranış, tutum"],
+  syn:["carry out","perform","transmit","behaviour"],ant:[],
+  fam:["conductor (i.) orkestra şefi; iletken","conduction (i.) iletim","misconduct (i.) görevi kötüye kullanma"],
+  ex:[{en:"Researchers {{conducted}} the survey over three years.",tr:"Araştırmacılar anketi üç yıl boyunca yürüttü."},
+      {en:"Copper {{conducts}} heat extremely well.",tr:"Bakır ısıyı son derece iyi iletir."}],
+  tip:"Vurgu anlamı belirler: fiilde 2. hecede, isimde 1. hecede. Gün 1'deki attribute ile aynı mantık."},
+
+ {w:"manufacture",pos:"f./i.",ipa:"/ˌmænjuˈfæktʃə/",tr:["(f.) imal etmek, üretmek","(f.) uydurmak (delil, bahane)","(i.) imalat, üretim"],
+  syn:["produce","fabricate","make","mass-produce"],ant:[],
+  fam:["manufacturer (i.) üretici firma","manufacturing (i.) imalat sanayii"],
+  ex:[{en:"The components are {{manufactured}} in three different countries.",tr:"Parçalar üç ayrı ülkede imal ediliyor."},
+      {en:"The evidence appears to have been {{manufactured}}.",tr:"Kanıtın uydurulmuş olduğu anlaşılıyor."}],
+  tip:"İkinci anlamı tuzaktır: delil ve bahane “uydurmak”. Fabrika üretimi içindir; el yapımı için make kullanılır."},
+
+ {w:"contaminate",pos:"f.",ipa:"/kənˈtæmɪneɪt/",tr:["kirletmek, bulaştırmak","zararlı madde karıştırmak"],
+  syn:["pollute","taint","infect","adulterate"],ant:["purify","decontaminate","cleanse"],
+  fam:["contamination (i.) kirlenme, bulaşma","contaminant (i.) kirletici madde"],
+  ex:[{en:"Groundwater had been {{contaminated}} by agricultural runoff.",tr:"Yeraltı suyu tarımsal akıntıyla kirlenmişti."},
+      {en:"A single faulty sample can {{contaminate}} the whole batch.",tr:"Tek bir kusurlu örnek tüm partiyi bozabilir."}],
+  tip:"pollute genel çevre kirliliğidir; contaminate bir şeyin İÇİNE zararlı madde karışmasıdır."}
+]}
+];
+
+
+*/
+const IMPORTED_REVIEW_WORDS=window.YDS_REVIEW_VOCABULARY;
+const LEGACY_DATA=DATA.slice();
+const LEGACY_WORDS=LEGACY_DATA.flatMap(day=>day.words);
+for(let offset=0;offset<IMPORTED_REVIEW_WORDS.length;offset+=20){
+  const id=8+Math.floor(offset/20);
+  DATA.push({
+    id,label:`Gün ${id}`,date:"",
+    words:IMPORTED_REVIEW_WORDS.slice(offset,offset+20)
+  });
+}
+const MODES=[{id:"ogren",t:"Öğren"},{id:"kart",t:"Kartlar"},{id:"tekrar",t:"Tekrar Planı"},{id:"test",t:"Test"},{id:"zor",t:"Zorlandıklarım"}];
 const KEY="yds-kelime-defteri-v1";
+const REVIEW_KEY="yds-kelime-defteri-review-v2";
+const REVIEW_DAYS=[1,3,7,14,30,60];
+const NEW_PER_DAY=20;
+const INITIAL_REVIEW_DAYS=7;
 let prog={};
 try{prog=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){prog={}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}}
 
-let mode="ogren", dayId=DATA[DATA.length-1].id, query="";
+let mode="ogren", dayId=DATA.find(d=>d.id===8)?.id||LEGACY_DATA[LEGACY_DATA.length-1].id, query="";
 const ALL=DATA.flatMap(d=>d.words);
+const SCHEDULE_WORDS=ALL;
 const day=()=>DATA.find(d=>d.id===dayId)||DATA[DATA.length-1];
 const scope=()=>mode==="zor"?ALL.filter(w=>prog[w.w]==="hard"):(dayId===0?ALL:day().words);
 
+function localDayKey(date){
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+}
+function validDayKey(value){
+  if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+  const date=new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime())&&date.toISOString().slice(0,10)===value;
+}
+function shiftDay(value,amount){
+  const date=new Date(`${value}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate()+amount);
+  return date.toISOString().slice(0,10);
+}
+function dayDistance(from,to){
+  return Math.floor((new Date(`${to}T00:00:00.000Z`)-new Date(`${from}T00:00:00.000Z`))/86400000);
+}
+let schedule={};
+try{
+  const stored=JSON.parse(localStorage.getItem(REVIEW_KEY)||"null");
+  if(stored&&typeof stored==="object"&&!Array.isArray(stored))schedule=stored;
+}catch(e){console.warn("Tekrar programı okunamadı; yeni bir program başlatılacak.",e)}
+let scheduleStorageFailed=false;
+if(!validDayKey(schedule.startDate))schedule.startDate=localDayKey(new Date());
+if(!schedule.done||typeof schedule.done!=="object"||Array.isArray(schedule.done))schedule.done={};
+if(!Array.isArray(schedule.extras))schedule.extras=[];
+if(!schedule.reviewStarts||typeof schedule.reviewStarts!=="object"||Array.isArray(schedule.reviewStarts))schedule.reviewStarts={};
+if(!Number.isInteger(schedule.nextId)||schedule.nextId<1)schedule.nextId=1;
+if(schedule.day8StartConfigured!==true){
+  schedule.startDate=shiftDay(localDayKey(new Date()),-(INITIAL_REVIEW_DAYS-1));
+  schedule.day8StartConfigured=true;
+}
+function saveSchedule(){
+  try{
+    localStorage.setItem(REVIEW_KEY,JSON.stringify(schedule));
+    scheduleStorageFailed=false;
+    return true;
+  }catch(e){
+    console.error("Tekrar programı kaydedilemedi.",e);
+    scheduleStorageFailed=true;
+    return false;
+  }
+}
+saveSchedule();
+function dailyQueue(today=localDayKey(new Date())){
+  const newEvents=[], reviewEvents=[];
+  const addScheduledReviews=(word,index,group,key)=>{
+    const startedOn=schedule.reviewStarts[key];
+    if(!validDayKey(startedOn))return;
+    REVIEW_DAYS.forEach(offset=>{
+      const id=`review:${group}:${index}:${offset}`,due=shiftDay(startedOn,offset);
+      if(due<=today&&!schedule.done[id])reviewEvents.push({
+        id,word,index,kind:"review",due,label:`Normal tekrar · ${offset} gün sonra`
+      });
+    });
+  };
+  LEGACY_WORDS.forEach((word,index)=>{
+    const key=`legacy:${index}`;
+    const due=shiftDay(schedule.startDate,Math.floor(index*INITIAL_REVIEW_DAYS/LEGACY_WORDS.length));
+    if(due<=today&&!schedule.done[key])reviewEvents.push({
+      id:key,word,index,kind:"legacy",due,label:"İlk hafta tekrarı",scheduleKey:key
+    });
+    addScheduledReviews(word,index,"legacy",key);
+  });
+  IMPORTED_REVIEW_WORDS.forEach((word,index)=>{
+    const key=`new:${index}`;
+    const due=shiftDay(schedule.startDate,INITIAL_REVIEW_DAYS+Math.floor(index/NEW_PER_DAY));
+    if(due<=today&&!schedule.done[key])newEvents.push({
+      id:key,word,index,kind:"new",due,label:"Yeni kelime",scheduleKey:key
+    });
+    addScheduledReviews(word,index,"new",key);
+  });
+  const extraEvents=schedule.extras
+    .filter(extra=>extra&&typeof extra.id==="string"&&typeof extra.word==="string"&&validDayKey(extra.due)&&extra.due<=today&&!schedule.done[extra.id])
+    .map(extra=>({
+      id:extra.id,word:SCHEDULE_WORDS.find(word=>word.w===extra.word),kind:"extra",due:extra.due,
+      label:extra.reason==="wrong"?"Ek tekrar · yanlış yanıt":"Ek tekrar · zor hatırlanan"
+    }))
+    .filter(event=>event.word);
+  reviewEvents.sort((a,b)=>a.due.localeCompare(b.due)||a.index-b.index);
+  newEvents.sort((a,b)=>a.due.localeCompare(b.due)||a.index-b.index);
+  extraEvents.sort((a,b)=>a.due.localeCompare(b.due));
+  return [...reviewEvents,...newEvents,...extraEvents];
+}
+function nextScheduledDate(today=localDayKey(new Date())){
+  const candidates=[];
+  LEGACY_WORDS.forEach((word,index)=>{
+    const key=`legacy:${index}`;
+    const due=shiftDay(schedule.startDate,Math.floor(index*INITIAL_REVIEW_DAYS/LEGACY_WORDS.length));
+    if(due>today&&!schedule.done[key])candidates.push(due);
+    REVIEW_DAYS.forEach(offset=>{
+      const startedOn=schedule.reviewStarts[key];
+      const reviewDate=validDayKey(startedOn)?shiftDay(startedOn,offset):null;
+      if(reviewDate&&reviewDate>today&&!schedule.done[`review:legacy:${index}:${offset}`])candidates.push(reviewDate);
+    });
+  });
+  IMPORTED_REVIEW_WORDS.forEach((word,index)=>{
+    const key=`new:${index}`;
+    const due=shiftDay(schedule.startDate,INITIAL_REVIEW_DAYS+Math.floor(index/NEW_PER_DAY));
+    if(due>today&&!schedule.done[key])candidates.push(due);
+    REVIEW_DAYS.forEach(offset=>{
+      const startedOn=schedule.reviewStarts[key];
+      const reviewDate=validDayKey(startedOn)?shiftDay(startedOn,offset):null;
+      if(reviewDate&&reviewDate>today&&!schedule.done[`review:new:${index}:${offset}`])candidates.push(reviewDate);
+    });
+  });
+  schedule.extras.forEach(extra=>{
+    if(extra&&validDayKey(extra.due)&&extra.due>today&&!schedule.done[extra.id])candidates.push(extra.due);
+  });
+  return candidates.sort()[0]||null;
+}
+function recordAnswer(event,result){
+  const today=localDayKey(new Date());
+  schedule.done[event.id]={result,answeredOn:today};
+  if(event.scheduleKey)schedule.reviewStarts[event.scheduleKey]=today;
+  if(result==="hard"||result==="wrong"){
+    const offsets=result==="hard"?[1]:[1,3,7];
+    offsets.forEach(offset=>{
+      schedule.extras.push({
+        id:`extra:${schedule.nextId++}`,word:event.word.w,due:shiftDay(today,offset),reason:result
+      });
+    });
+  }
+  saveSchedule();
+  reviewFlipped=false;
+  render();
+}
+
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 
-/* ——— seslendirme ———
-   Tarayıcının kendi konuşma motoru (Web Speech API). Dışarıdan ses dosyası
-   indirmez, internet gerektirmez; cihazda İngilizce ses yoksa düğmeler gizlenir. */
-const TTS = typeof speechSynthesis!=="undefined" && typeof SpeechSynthesisUtterance==="function";
-let VOICE=null, ttsReady=TTS;
+const escAttr=s=>esc(s).replace(/"/g,"&quot;");
+/* Use the browser's built-in speech engine; no external service is required. */
+const TTS=typeof speechSynthesis!=="undefined"&&typeof SpeechSynthesisUtterance==="function";
+let VOICE=null,ttsReady=TTS,curU=null;
 function pickVoice(){
-  if(!TTS) return;
-  let vs=[]; try{vs=speechSynthesis.getVoices()||[]}catch(e){}
-  VOICE = vs.find(v=>v.lang==="en-GB") || vs.find(v=>v.lang==="en-US")
-       || vs.find(v=>/^en[-_]/i.test(v.lang)) || null;
+  if(!TTS)return;
+  const voices=speechSynthesis.getVoices()||[];
+  VOICE=voices.find(voice=>voice.lang==="en-GB")||voices.find(voice=>voice.lang==="en-US")
+    ||voices.find(voice=>/^en[-_]/i.test(voice.lang))||null;
 }
-if(TTS){ pickVoice(); try{speechSynthesis.addEventListener("voiceschanged",pickVoice)}catch(e){} }
-/* Not satırını günceller. Düğmeleri ASLA gizlemez: tek bir okuma hatası
-   seslendirmenin tümden çalışmadığı anlamına gelmez. */
-function ttsNote(msg){
-  const n=document.getElementById("note");
-  if(n) n.textContent=msg;
+if(TTS){pickVoice();speechSynthesis.addEventListener("voiceschanged",pickVoice)}
+function ttsNote(message){
+  const note=document.getElementById("note");
+  if(note)note.textContent=message;
 }
-let curU=null;
 function ttsStop(){
   if(curU){curU.onend=null;curU.onerror=null;curU=null}
-  try{speechSynthesis.cancel()}catch(e){}
-  document.querySelectorAll(".say.on").forEach(b=>b.classList.remove("on"));
+  speechSynthesis.cancel();
+  document.querySelectorAll(".say.on").forEach(button=>button.classList.remove("on"));
 }
-function say(text,btn){
-  if(!ttsReady) return;
-  /* çalan düğmeye yeniden basmak durdurur */
-  if(btn&&btn.classList.contains("on")){ttsStop();return}
-  const wasSpeaking=(()=>{try{return speechSynthesis.speaking||speechSynthesis.pending}catch(e){return false}})();
+function say(text,button){
+  if(!ttsReady)return;
+  if(button?.classList.contains("on")){ttsStop();return}
+  const wasSpeaking=speechSynthesis.speaking||speechSynthesis.pending;
   ttsStop();
   try{
-    const u=new SpeechSynthesisUtterance(text);
-    if(!VOICE) pickVoice();
-    if(VOICE){u.voice=VOICE;u.lang=VOICE.lang}else{u.lang="en-GB"}
-    u.rate=0.9;
-    const done=()=>{if(btn)btn.classList.remove("on");if(curU===u)curU=null};
-    u.onend=done;
-    u.onerror=ev=>{
+    const utterance=new SpeechSynthesisUtterance(text);
+    if(!VOICE)pickVoice();
+    if(VOICE){utterance.voice=VOICE;utterance.lang=VOICE.lang}else utterance.lang="en-GB";
+    utterance.rate=0.9;
+    const done=()=>{button?.classList.remove("on");if(curU===utterance)curU=null};
+    utterance.onend=done;
+    utterance.onerror=event=>{
       done();
-      const k=ev&&ev.error;
-      /* cancel() yüzünden kesilmek hata değildir */
-      if(k==="interrupted"||k==="canceled") return;
-      ttsNote("Bu kelime seslendirilemedi. Cihazında İngilizce ses yüklü olmayabilir.");
+      if(event.error!=="interrupted"&&event.error!=="canceled")
+        ttsNote("Bu kelime seslendirilemedi. Cihazında İngilizce ses yüklü olmayabilir.");
     };
-    if(btn) btn.classList.add("on");
-    curU=u;
-    /* Chrome'da cancel() hemen ardından speak() bazen takılıyor; kısa ara veriyoruz */
-    const go=()=>{try{speechSynthesis.speak(u)}catch(e){done();ttsNote("Seslendirme başlatılamadı.")}};
-    wasSpeaking?setTimeout(go,70):go();
-  }catch(e){
-    if(btn) btn.classList.remove("on");
+    button?.classList.add("on");
+    curU=utterance;
+    const speak=()=>{try{speechSynthesis.speak(utterance)}catch(error){done();ttsNote("Seslendirme başlatılamadı.")}};
+    if(wasSpeaking)setTimeout(speak,70);else speak();
+  }catch(error){
+    button?.classList.remove("on");
     ttsNote("Seslendirme başlatılamadı.");
   }
 }
 const SPK='<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M7 2.6 4.1 5H2.1v6h2L7 13.4z"/><path fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" d="M10 5.6a3.4 3.4 0 0 1 0 4.8M12.3 3.6a6.2 6.2 0 0 1 0 8.8"/></svg>';
 const sayBtn=(text,cls)=>ttsReady
-  ? `<button class="say ${cls||""}" data-say="${esc(text)}" title="Seslendir" aria-label="Seslendir">${SPK}</button>` : "";
+  ?`<button class="say ${cls||""}" data-say="${escAttr(text)}" title="Seslendir" aria-label="Seslendir">${SPK}</button>`:"";
 const plain=s=>s.replace(/\{\{(.+?)\}\}/g,"$1");
 const bold=s=>esc(s).replace(/\{\{(.+?)\}\}/g,"<b>$1</b>");
 const target=s=>(s.match(/\{\{(.+?)\}\}/)||[,""])[1];
@@ -1366,14 +1633,26 @@ const pick=(a,n)=>shuffle(a).slice(0,n);
 
 /* ——— iskelet ——— */
 function chrome(){
-  document.getElementById("daypick").innerHTML=DATA.map(d=>
+  const daypick=document.getElementById("daypick");
+  daypick.hidden=mode==="tekrar";
+  daypick.innerHTML=DATA.map(d=>
     `<button class="chip" data-day="${d.id}" aria-pressed="${d.id===dayId}">${esc(d.label)}</button>`).join("")+
     `<button class="chip" data-day="0" aria-pressed="${dayId===0}">Tüm günler</button>`;
   document.getElementById("modes").innerHTML=MODES.map(m=>
     `<button class="tab" role="tab" data-mode="${m.id}" aria-selected="${m.id===mode}">${m.t}</button>`).join("");
+  if(mode==="tekrar"){
+    const today=localDayKey(new Date()),queue=dailyQueue(today);
+    const completed=Object.values(schedule.done).filter(item=>item&&item.answeredOn===today).length;
+    const reviews=queue.filter(item=>item.kind!=="new").length;
+    const newWords=queue.length-reviews;
+    const total=completed+queue.length;
+    document.getElementById("stat").textContent=`Bugün · ${newWords} yeni · ${reviews} tekrar · ${completed} tamamlandı`;
+    document.getElementById("bar").style.width=total?(completed/total*100)+"%":"0";
+    return;
+  }
   const ws=dayId===0?ALL:day().words, known=ws.filter(w=>prog[w.w]==="known").length;
   const hard=ALL.filter(w=>prog[w.w]==="hard").length;
-  const head=dayId===0?`${DATA.length} gün`:day().date;
+  const head=dayId===0?`${DATA.length} gün`:day().date||day().label;
   document.getElementById("stat").textContent=`${head} · ${ws.length} kelime · ${known} öğrenildi · ${hard} zor`;
   document.getElementById("bar").style.width=ws.length?(known/ws.length*100)+"%":"0";
 }
@@ -1391,6 +1670,7 @@ function entry(w){
   return `<article class="entry ${st==="known"?"known":st==="hard"?"hard":""}">
     <div class="hd">
       <div><div class="word">${esc(w.w)}<span class="pos">${esc(w.pos)}</span>${sayBtn(w.w)}</div>
+      <div><div class="word">${esc(w.w)}<span class="pos">${esc(w.pos)}</span>${sayBtn(w.w)}</div>
       <div class="ipa">${esc(w.ipa)}</div></div>
       <div class="marks">
         <button class="mark ${st==="known"?"on-ok":""}" data-m="known" data-w="${esc(w.w)}">✓ Biliyorum</button>
@@ -1403,6 +1683,7 @@ function entry(w){
       ${w.ant.map(s=>`<span class="pill anti">≠ ${esc(s)}</span>`).join("")}</div>
     <div class="rowlbl">Örnek cümleler</div>
     ${w.ex.map(e=>`<div class="ex"><div class="en">${bold(e.en)}${sayBtn(plain(e.en),"bare")}</div><div class="trn">${esc(e.tr)}</div></div>`).join("")}
+    ${w.ex.map(e=>`<div class="ex"><div class="en">${bold(e.en)}${sayBtn(plain(e.en),"bare")}</div><div class="trn">${esc(e.tr)}</div></div>`).join("")}
     ${w.fam.length?`<div class="rowlbl">Kelime ailesi</div>
     <div class="fam">${w.fam.map(f=>`<i>${esc(f.split(" ")[0])}</i> ${esc(f.slice(f.indexOf(" ")+1))}`).join(" · ")}</div>`:""}
     <div class="tip"><span>İpucu</span>${esc(w.tip)}</div>
@@ -1410,7 +1691,7 @@ function entry(w){
 }
 
 /* ——— kartlar ——— */
-let deck=[], ci=0, flipped=false, dir="en";
+let deck=[], ci=0, flipped=false, dir="en", reviewFlipped=false, reviewDir="en";
 function viewKart(){
   const ws=scope();
   if(!ws.length) return `<div class="empty">Kart yok. Önce bir gün seç ya da kelime işaretle.</div>`;
@@ -1429,9 +1710,12 @@ function viewKart(){
     <div class="flip ${flipped?"open":""}" id="flip">
       <div class="flip-in">
         <div class="face"><div class="hintline">Çevirmek için dokun</div><div class="big">${front}${dir==="en"?sayBtn(w.w,"bare"):""}</div><div class="sub">${fsub}</div></div>
+        <div class="face"><div class="hintline">Çevirmek için dokun</div><div class="big">${front}${dir==="en"?sayBtn(w.w,"bare"):""}</div><div class="sub">${fsub}</div></div>
         <div class="face back">
           <div class="big">${back}${dir==="en"?"":sayBtn(w.w,"bare")}</div>
           <div class="sub">${esc(plain(w.ex[0].en))}${sayBtn(plain(w.ex[0].en),"bare")}</div>
+          <div class="big">${back}${dir==="en"?"":sayBtn(w.w,"bare")}</div>
+          ${w.ex.length?`<div class="sub">${esc(plain(w.ex[0].en))}${sayBtn(plain(w.ex[0].en),"bare")}</div>`:""}
           <div class="sub" style="color:var(--accent)">${esc(w.syn.slice(0,3).join(", "))}</div>
         </div>
       </div>
@@ -1441,6 +1725,45 @@ function viewKart(){
       <button class="mark ${st==="known"?"on-ok":""}" data-m="known" data-w="${esc(w.w)}" style="padding:7px 13px">✓ Biliyorum</button>
       <button class="mark ${st==="hard"?"on-hard":""}" data-m="hard" data-w="${esc(w.w)}" style="padding:7px 13px">★ Zor</button>
       <button class="btn primary" id="next" style="margin-left:auto">${ci===deck.length-1?"Başa dön":"Sonraki →"}</button>
+    </div></div>`;
+}
+function viewReview(){
+  const today=localDayKey(new Date()),queue=dailyQueue(today);
+  const completed=Object.values(schedule.done).filter(item=>item&&item.answeredOn===today).length;
+  const reviews=queue.filter(item=>item.kind!=="new").length;
+  const newWords=queue.length-reviews;
+  const summary=`<div class="study-summary"><span><strong>${newWords}</strong> yeni · <strong>${reviews}</strong> tekrar bekliyor</span><span>${completed} tamamlandı</span></div>`;
+  const warning=scheduleStorageFailed?`<div class="storage-warning" role="alert">Tekrar programı tarayıcıya kaydedilemedi. Depolama alanı kullanılabilir değil; ilerlemeniz kalıcı olmayabilir.</div>`:"";
+  if(!queue.length){
+    const next=nextScheduledDate(today);
+    const nextText=next?`Sonraki planlı çalışma: ${new Date(`${next}T00:00:00.000Z`).toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})}.`:"Tüm kelimelerin planlı tekrarları tamamlandı.";
+    return `<div class="sect">${warning}${summary}<div class="empty">Bugünkü program tamamlandı. ${nextText}</div></div>`;
+  }
+  const event=queue[0],w=event.word;
+  const front=reviewDir==="en"?esc(w.w):esc(w.tr[0]);
+  const fsub=reviewDir==="en"?(w.ipa?esc(w.ipa):"Kelime anlamını hatırla"):"Türkçe → İngilizce";
+  const back=reviewDir==="en"?esc(w.tr.join(" · ")):esc(w.w);
+  return `<div class="sect">
+    ${warning}${summary}
+    <div class="cardbar">
+      <button class="btn" id="review-dir">${reviewDir==="en"?"EN → TR":"TR → EN"}</button>
+      <span class="counter">${event.kind==="new"?"Yeni kelime":event.kind==="legacy"?"İlk hafta tekrarı":event.kind==="review"?"Normal tekrar":"Ek tekrar"}</span>
+      <span class="counter" style="margin-left:auto">${queue.length} kart kaldı</span>
+    </div>
+    <div class="flip ${reviewFlipped?"open":""}" id="review-flip" role="button" tabindex="0" aria-label="Kartı çevir">
+      <div class="flip-in">
+        <div class="face"><div class="study-type">${esc(event.label)}</div><div class="hintline">Çevirmek için dokun</div><div class="big">${front}${reviewDir==="en"?sayBtn(w.w,"bare"):""}</div><div class="sub">${fsub}</div></div>
+        <div class="face back">
+          <div class="big">${back}${reviewDir==="en"?"":sayBtn(w.w,"bare")}</div>
+          ${w.ex.length?`<div class="sub">${esc(plain(w.ex[0].en))}${sayBtn(plain(w.ex[0].en),"bare")}</div>`:""}
+          ${w.syn.length?`<div class="sub" style="color:var(--accent)">${esc(w.syn.slice(0,3).join(", "))}</div>`:""}
+        </div>
+      </div>
+    </div>
+    <div class="answer-actions">
+      <button class="answer-btn known" data-answer="known" data-event="${esc(event.id)}" ${reviewFlipped?"":"disabled"}>✓ Bildim</button>
+      <button class="answer-btn hard" data-answer="hard" data-event="${esc(event.id)}" ${reviewFlipped?"":"disabled"}>~ Zor hatırladım</button>
+      <button class="answer-btn wrong" data-answer="wrong" data-event="${esc(event.id)}" ${reviewFlipped?"":"disabled"}>✕ Bilemedim</button>
     </div></div>`;
 }
 
@@ -1456,6 +1779,7 @@ function qReverse(w,pool){
   return {kind:"Türkçe → İngilizce",text:`“${esc(w.tr[0])}” karşılığı hangisidir?`,opts:shuffle([w.w,...d]),ans:w.w,w};
 }
 function qSyn(w,pool){
+  if(!w.syn.length)return null;
   const right=pick(w.syn,1)[0];
   const others=pool.filter(x=>x!==w).flatMap(x=>x.syn).filter(s=>!w.syn.includes(s));
   return {kind:"Eş anlamlı",text:`<em>${esc(w.w)}</em> ile anlamca en yakın kelime hangisidir?`,opts:shuffle([right,...pick([...new Set(others)],3)]),ans:right,w};
@@ -1467,6 +1791,7 @@ const capLike=(s,like)=>/^[A-ZÇĞİÖŞÜ]/.test(like)
   : s.charAt(0).toLocaleLowerCase("en")+s.slice(1);
 function qCloze(w,pool){
   const ex=pick(w.ex,1)[0], form=target(ex.en);
+  if(!form)return null;
   const cands=pool.filter(x=>x!==w).flatMap(x=>x.ex.map(e=>target(e.en)));
   const matched=[...new Set(cands.filter(c=>sameEnding(c,form)))];
   const rest=[...new Set(cands.filter(c=>!matched.includes(c)))];
@@ -1487,7 +1812,7 @@ function buildQuiz(n){
   const add=q=>{if(q)qs.push(q)};
   ws.forEach(w=>{
     add(qMeaning(w,pool));
-    add(Math.random()<.5?qSyn(w,pool):qCloze(w,pool));
+    add(w.syn.length?(Math.random()<.5?qSyn(w,pool):qCloze(w,pool)):qReverse(w,pool));
     if(Math.random()<.4) add(qReverse(w,pool));
   });
   if(!qs.length) return null;
@@ -1527,6 +1852,8 @@ function viewTest(){
         <div class="vhd ${p===q.ans?"r":"w"}">${p===q.ans?"Doğru":"Yanlış — doğrusu: "+esc(q.ans)}</div>
         <div><b>${esc(q.w.w)}</b>${sayBtn(q.w.w,"bare")} — ${esc(q.w.tr.join(" · "))}</div>
         <div class="ctx">${bold(q.w.ex[0].en)}${sayBtn(plain(q.w.ex[0].en),"bare")}<br>${esc(q.w.ex[0].tr)}</div>
+        <div><b>${esc(q.w.w)}</b>${sayBtn(q.w.w,"bare")} — ${esc(q.w.tr.join(" · "))}</div>
+        ${q.w.ex.length?`<div class="ctx">${bold(q.w.ex[0].en)}${sayBtn(plain(q.w.ex[0].en),"bare")}<br>${esc(q.w.ex[0].tr)}</div>`:""}
         <div class="cardbar" style="margin:14px 0 0"><button class="btn primary" id="nextq">${quiz.i===quiz.qs.length-1?"Sonucu gör":"Sonraki soru"}</button></div>
       </div>`:""}
     </div></div>`;
@@ -1536,11 +1863,16 @@ function viewTest(){
 function render(){
   chrome();
   const v=document.getElementById("view");
-  v.innerHTML= mode==="kart"?viewKart() : mode==="test"?viewTest() : viewOgren();
+  v.innerHTML=mode==="kart"?viewKart():mode==="tekrar"?viewReview():mode==="test"?viewTest():viewOgren();
   const q=document.getElementById("q");
   if(q){q.addEventListener("input",e=>{query=e.target.value.toLowerCase();
     const list=scope().filter(w=>!query||w.w.includes(query)||w.tr.join(" ").toLowerCase().includes(query));
     document.querySelector(".entries").innerHTML=list.map(entry).join("")||`<div class="empty">Eşleşen kelime yok.</div>`;});}
+}
+function toggleReviewCard(){
+  reviewFlipped=!reviewFlipped;
+  document.getElementById("review-flip")?.classList.toggle("open",reviewFlipped);
+  document.querySelectorAll(".answer-btn").forEach(button=>{button.disabled=!reviewFlipped});
 }
 document.addEventListener("click",e=>{
   const t=e.target.closest("button, .flip");
@@ -1549,12 +1881,22 @@ document.addEventListener("click",e=>{
   if(t.dataset.say!==undefined){e.stopPropagation();say(t.dataset.say,t);return}
   if(t.dataset.day){dayId=+t.dataset.day;deck=[];quiz=null;query="";render();return}
   if(t.dataset.mode){mode=t.dataset.mode;deck=[];quiz=null;query="";render();return}
+  if(t.dataset.say!==undefined){e.stopPropagation();say(t.dataset.say,t);return}
+  if(t.dataset.day){dayId=+t.dataset.day;deck=[];quiz=null;query="";flipped=false;render();return}
+  if(t.dataset.mode){mode=t.dataset.mode;deck=[];quiz=null;query="";flipped=false;reviewFlipped=false;render();return}
+  if(t.dataset.answer){
+    const event=dailyQueue()[0];
+    if(event&&event.id===t.dataset.event)recordAnswer(event,t.dataset.answer);
+    return;
+  }
   if(t.dataset.m){const w=t.dataset.w;prog[w]=prog[w]===t.dataset.m?undefined:t.dataset.m;if(!prog[w])delete prog[w];save();render();return}
   if(t.id==="flip"){flipped=!flipped;document.getElementById("flip").classList.toggle("open",flipped);return}
+  if(t.id==="review-flip"){toggleReviewCard();return}
   if(t.id==="next"){ci=(ci+1)%deck.length;flipped=false;render();return}
   if(t.id==="prev"){ci=Math.max(0,ci-1);flipped=false;render();return}
   if(t.id==="sh"){deck=shuffle(deck);ci=0;flipped=false;render();return}
   if(t.id==="dir"){dir=dir==="en"?"tr":"en";flipped=false;render();return}
+  if(t.id==="review-dir"){reviewDir=reviewDir==="en"?"tr":"en";reviewFlipped=false;render();return}
   if(t.dataset.start){quiz=buildQuiz(+t.dataset.start);render();return}
   if(t.dataset.opt!==undefined&&quiz&&quiz.picked===null){
     const q=quiz.qs[quiz.i];quiz.picked=t.dataset.opt;
@@ -1565,10 +1907,16 @@ document.addEventListener("click",e=>{
   if(t.id==="markwrong"){[...new Set(quiz.wrong.map(x=>x.w))].forEach(w=>prog[w]="hard");save();quiz=null;render();return}
 });
 document.addEventListener("keydown",e=>{
-  if(mode!=="kart")return;
-  if(e.key===" "){e.preventDefault();flipped=!flipped;document.getElementById("flip")?.classList.toggle("open",flipped)}
-  if(e.key==="ArrowRight"){ci=(ci+1)%deck.length;flipped=false;render()}
-  if(e.key==="ArrowLeft"){ci=Math.max(0,ci-1);flipped=false;render()}
+  if(mode==="kart"){
+    if(e.key===" "){e.preventDefault();flipped=!flipped;document.getElementById("flip")?.classList.toggle("open",flipped)}
+    if(e.key==="ArrowRight"){ci=(ci+1)%deck.length;flipped=false;render()}
+    if(e.key==="ArrowLeft"){ci=Math.max(0,ci-1);flipped=false;render()}
+    return;
+  }
+  if(mode==="tekrar"&&e.target.closest(".flip")&&(e.key===" "||e.key==="Enter")){
+    e.preventDefault();
+    toggleReviewCard();
+  }
 });
 render();
 </script>

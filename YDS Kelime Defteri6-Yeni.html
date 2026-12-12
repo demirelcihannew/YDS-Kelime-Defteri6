@@ -119,6 +119,9 @@ h1{font-family:var(--display);font-size:1.45rem;font-weight:600;margin:0;letter-
 .answer-btn.hard{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
 .answer-btn.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
 .answer-btn:disabled{opacity:.45;cursor:default}
+.answer-btn.selected{box-shadow:0 0 0 2px var(--ink)}
+.review-schedule-note{font-size:.76rem;color:var(--muted);background:var(--surface-2);border-radius:6px;padding:7px 9px;margin:-5px 0 12px}
+.review-navigation{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
 .storage-warning{background:var(--bad-soft);color:var(--bad);border-radius:7px;padding:9px 11px;font-size:.82rem;margin-bottom:12px}
 
 /* ——— test ——— */
@@ -1375,7 +1378,7 @@ function dailyQueue(today=localDayKey(new Date())){
     REVIEW_DAYS.forEach(offset=>{
       const id=`review:${group}:${index}:${offset}`,due=shiftDay(startedOn,offset);
       if(due<=today&&!schedule.done[id])reviewEvents.push({
-        id,word,index,kind:"review",due,label:`Normal tekrar · ${offset} gün sonra`
+        id,word,index,kind:"review",due,label:`Normal tekrar · ${offset} gün sonra`,scheduleKey:key
       });
     });
   };
@@ -1397,10 +1400,15 @@ function dailyQueue(today=localDayKey(new Date())){
   });
   const extraEvents=schedule.extras
     .filter(extra=>extra&&typeof extra.id==="string"&&typeof extra.word==="string"&&validDayKey(extra.due)&&extra.due<=today&&!schedule.done[extra.id])
-    .map(extra=>({
-      id:extra.id,word:SCHEDULE_WORDS.find(word=>word.w===extra.word),kind:"extra",due:extra.due,
-      label:extra.reason==="wrong"?"Ek tekrar · yanlış yanıt":"Ek tekrar · zor hatırlanan"
-    }))
+    .map(extra=>{
+      const legacyIndex=LEGACY_WORDS.findIndex(word=>word.w===extra.word);
+      const newIndex=IMPORTED_REVIEW_WORDS.findIndex(word=>word.w===extra.word);
+      return {
+        id:extra.id,word:SCHEDULE_WORDS.find(word=>word.w===extra.word),kind:"extra",due:extra.due,
+        label:extra.reason==="wrong"?"Ek tekrar · yanlış yanıt":"Ek tekrar · zor hatırlanan",
+        scheduleKey:legacyIndex>=0?`legacy:${legacyIndex}`:newIndex>=0?`new:${newIndex}`:null
+      };
+    })
     .filter(event=>event.word);
   reviewEvents.sort((a,b)=>a.due.localeCompare(b.due)||a.index-b.index);
   newEvents.sort((a,b)=>a.due.localeCompare(b.due)||a.index-b.index);
@@ -1435,6 +1443,7 @@ function nextScheduledDate(today=localDayKey(new Date())){
   return candidates.sort()[0]||null;
 }
 function recordAnswer(event,result){
+  if(schedule.done[event.id])return;
   const today=localDayKey(new Date());
   schedule.done[event.id]={result,answeredOn:today};
   if(event.scheduleKey)schedule.reviewStarts[event.scheduleKey]=today;
@@ -1442,7 +1451,8 @@ function recordAnswer(event,result){
     const offsets=result==="hard"?[1]:[1,3,7];
     offsets.forEach(offset=>{
       schedule.extras.push({
-        id:`extra:${schedule.nextId++}`,word:event.word.w,due:shiftDay(today,offset),reason:result
+        id:`extra:${schedule.nextId++}`,word:event.word.w,due:shiftDay(today,offset),reason:result,
+        sourceEventId:event.id
       });
     });
   }
@@ -1566,6 +1576,38 @@ function entry(w){
 
 /* ——— kartlar ——— */
 let deck=[], ci=0, flipped=false, dir="en", reviewFlipped=false, reviewDir="en";
+let reviewSessionDate="",reviewSessionEvents=[],reviewIndex=0;
+function getReviewSession(today=localDayKey(new Date())){
+  if(reviewSessionDate!==today){
+    reviewSessionDate=today;
+    reviewSessionEvents=dailyQueue(today);
+    reviewIndex=0;
+    return reviewSessionEvents;
+  }
+  const knownIds=new Set(reviewSessionEvents.map(event=>event.id));
+  dailyQueue(today).forEach(event=>{
+    if(!knownIds.has(event.id))reviewSessionEvents.push(event);
+  });
+  reviewIndex=Math.min(reviewIndex,Math.max(0,reviewSessionEvents.length-1));
+  return reviewSessionEvents;
+}
+function reviewDateLabel(dayKey){
+  return new Date(`${dayKey}T00:00:00.000Z`).toLocaleDateString("tr-TR",{day:"numeric",month:"short",timeZone:"UTC"});
+}
+function reviewScheduleHint(event,today=localDayKey(new Date())){
+  const answered=schedule.done[event.id];
+  if(!answered){
+    return `Tekrar: Bildim ${reviewDateLabel(shiftDay(today,1))} · Zor ${reviewDateLabel(shiftDay(today,1))} · Bilemedim ${reviewDateLabel(shiftDay(today,1))}, ${reviewDateLabel(shiftDay(today,3))}, ${reviewDateLabel(shiftDay(today,7))}`;
+  }
+  const normalStart=event.scheduleKey&&schedule.reviewStarts[event.scheduleKey];
+  const nextNormal=validDayKey(normalStart)?shiftDay(normalStart,REVIEW_DAYS[0]):null;
+  const extraDates=schedule.extras
+    .filter(extra=>extra.sourceEventId===event.id&&validDayKey(extra.due))
+    .map(extra=>reviewDateLabel(extra.due));
+  const next=nextNormal?reviewDateLabel(nextNormal):null;
+  if(!next&&!extraDates.length)return "Bu kart için başka tekrar planlanmadı.";
+  return `Sonraki tekrar: ${[next&&`Normal ${next}`,extraDates.length&&`Ek ${extraDates.join(", ")}`].filter(Boolean).join(" · ")}`;
+}
 function viewKart(){
   const ws=scope();
   if(!ws.length) return `<div class="empty">Kart yok. Önce bir gün seç ya da kelime işaretle.</div>`;
@@ -1600,17 +1642,18 @@ function viewKart(){
 }
 function viewReview(){
   const today=localDayKey(new Date()),queue=dailyQueue(today);
+  const session=getReviewSession(today);
   const completed=Object.values(schedule.done).filter(item=>item&&item.answeredOn===today).length;
   const reviews=queue.filter(item=>item.kind!=="new").length;
   const newWords=queue.length-reviews;
   const summary=`<div class="study-summary"><span><strong>${newWords}</strong> yeni · <strong>${reviews}</strong> tekrar bekliyor</span><span>${completed} tamamlandı</span></div>`;
   const warning=scheduleStorageFailed?`<div class="storage-warning" role="alert">Tekrar programı tarayıcıya kaydedilemedi. Depolama alanı kullanılabilir değil; ilerlemeniz kalıcı olmayabilir.</div>`:"";
-  if(!queue.length){
+  if(!session.length){
     const next=nextScheduledDate(today);
     const nextText=next?`Sonraki planlı çalışma: ${new Date(`${next}T00:00:00.000Z`).toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})}.`:"Tüm kelimelerin planlı tekrarları tamamlandı.";
     return `<div class="sect">${warning}${summary}<div class="empty">Bugünkü program tamamlandı. ${nextText}</div></div>`;
   }
-  const event=queue[0],w=event.word;
+  const event=session[reviewIndex],w=event.word,answer=schedule.done[event.id];
   const front=reviewDir==="en"?esc(w.w):esc(w.tr[0]);
   const fsub=reviewDir==="en"?(w.ipa?esc(w.ipa):"Kelime anlamını hatırla"):"Türkçe → İngilizce";
   const back=reviewDir==="en"?esc(w.tr.join(" · ")):esc(w.w);
@@ -1619,8 +1662,9 @@ function viewReview(){
     <div class="cardbar">
       <button class="btn" id="review-dir">${reviewDir==="en"?"EN → TR":"TR → EN"}</button>
       <span class="counter">${event.kind==="new"?"Yeni kelime":event.kind==="legacy"?"İlk hafta tekrarı":event.kind==="review"?"Normal tekrar":"Ek tekrar"}</span>
-      <span class="counter" style="margin-left:auto">${queue.length} kart kaldı</span>
+      <span class="counter" style="margin-left:auto">${reviewIndex+1} / ${session.length} kart · ${queue.length} bekliyor</span>
     </div>
+    <div class="review-schedule-note">${esc(reviewScheduleHint(event,today))}</div>
     <div class="flip ${reviewFlipped?"open":""}" id="review-flip" role="button" tabindex="0" aria-label="Kartı çevir">
       <div class="flip-in">
         <div class="face"><div class="study-type">${esc(event.label)}</div><div class="hintline">Çevirmek için dokun</div><div class="big">${front}${reviewDir==="en"?sayBtn(w.w,"bare"):""}</div><div class="sub">${fsub}</div></div>
@@ -1632,9 +1676,13 @@ function viewReview(){
       </div>
     </div>
     <div class="answer-actions">
-      <button class="answer-btn known" data-answer="known" data-event="${esc(event.id)}" ${reviewFlipped?"":"disabled"}>✓ Bildim</button>
-      <button class="answer-btn hard" data-answer="hard" data-event="${esc(event.id)}" ${reviewFlipped?"":"disabled"}>~ Zor hatırladım</button>
-      <button class="answer-btn wrong" data-answer="wrong" data-event="${esc(event.id)}" ${reviewFlipped?"":"disabled"}>✕ Bilemedim</button>
+      <button class="answer-btn known ${answer?.result==="known"?"selected":""}" data-answer="known" data-event="${esc(event.id)}" ${answer?"disabled":""}>✓ Bildim</button>
+      <button class="answer-btn hard ${answer?.result==="hard"?"selected":""}" data-answer="hard" data-event="${esc(event.id)}" ${answer?"disabled":""}>~ Zor hatırladım</button>
+      <button class="answer-btn wrong ${answer?.result==="wrong"?"selected":""}" data-answer="wrong" data-event="${esc(event.id)}" ${answer?"disabled":""}>✕ Bilemedim</button>
+    </div>
+    <div class="review-navigation">
+      <button class="btn" id="review-prev" ${reviewIndex===0?"disabled":""}>← Önceki kelime</button>
+      <button class="btn primary" id="review-next" ${reviewIndex===session.length-1?"disabled":""}>Sonraki kelime →</button>
     </div></div>`;
 }
 
@@ -1741,7 +1789,6 @@ function render(){
 function toggleReviewCard(){
   reviewFlipped=!reviewFlipped;
   document.getElementById("review-flip")?.classList.toggle("open",reviewFlipped);
-  document.querySelectorAll(".answer-btn").forEach(button=>{button.disabled=!reviewFlipped});
 }
 document.addEventListener("click",e=>{
   const t=e.target.closest("button, .flip");
@@ -1750,7 +1797,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.day){dayId=+t.dataset.day;deck=[];quiz=null;query="";flipped=false;render();return}
   if(t.dataset.mode){mode=t.dataset.mode;deck=[];quiz=null;query="";flipped=false;reviewFlipped=false;render();return}
   if(t.dataset.answer){
-    const event=dailyQueue()[0];
+    const event=getReviewSession()[reviewIndex];
     if(event&&event.id===t.dataset.event)recordAnswer(event,t.dataset.answer);
     return;
   }
@@ -1762,6 +1809,8 @@ document.addEventListener("click",e=>{
   if(t.id==="sh"){deck=shuffle(deck);ci=0;flipped=false;render();return}
   if(t.id==="dir"){dir=dir==="en"?"tr":"en";flipped=false;render();return}
   if(t.id==="review-dir"){reviewDir=reviewDir==="en"?"tr":"en";reviewFlipped=false;render();return}
+  if(t.id==="review-prev"){reviewIndex=Math.max(0,reviewIndex-1);reviewFlipped=false;render();return}
+  if(t.id==="review-next"){reviewIndex=Math.min(getReviewSession().length-1,reviewIndex+1);reviewFlipped=false;render();return}
   if(t.dataset.start){quiz=buildQuiz(+t.dataset.start);render();return}
   if(t.dataset.opt!==undefined&&quiz&&quiz.picked===null){
     const q=quiz.qs[quiz.i];quiz.picked=t.dataset.opt;

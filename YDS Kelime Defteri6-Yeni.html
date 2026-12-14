@@ -44,6 +44,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* ——— başlık ——— */
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--rule)}
 .top-in{max-width:720px;margin:0 auto;padding-inline:16px;padding-block:12px 0;display:flex;flex-direction:column;gap:10px}
+.top-in,.daypick{transition:gap .2s ease,max-height .2s ease,opacity .2s ease,padding .2s ease}
+.top.is-scrolled .top-in{gap:4px}
+.top.is-scrolled .daypick{max-height:0;opacity:0;overflow:hidden;padding-bottom:0;visibility:hidden}
 .brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{font-family:var(--display);font-size:1.45rem;font-weight:600;margin:0;letter-spacing:-.01em;text-wrap:balance}
 .stat{font-family:var(--mono);font-size:.72rem;color:var(--muted);letter-spacing:.02em;font-variant-numeric:tabular-nums}
@@ -123,6 +126,11 @@ h1{font-family:var(--display);font-size:1.45rem;font-weight:600;margin:0;letter-
 .review-schedule-note{font-size:.76rem;color:var(--muted);background:var(--surface-2);border-radius:6px;padding:7px 9px;margin:-5px 0 12px}
 .review-navigation{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
 .storage-warning{background:var(--bad-soft);color:var(--bad);border-radius:7px;padding:9px 11px;font-size:.82rem;margin-bottom:12px}
+.day-completion{margin-bottom:12px;border-bottom:1px solid var(--rule);padding-bottom:10px}
+.day-completion summary{cursor:pointer;font-size:.84rem;font-weight:500}
+.day-completion-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:7px;margin-top:10px}
+.day-check{display:flex;align-items:center;gap:7px;font-size:.82rem;color:var(--muted)}
+.day-check input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
 
 /* ——— test ——— */
 .qcard{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:18px}
@@ -1302,6 +1310,141 @@ const DATA=[{
 
 
 const IMPORTED_REVIEW_WORDS=window.YDS_REVIEW_VOCABULARY;
+const LIGHT_EXAMPLE_OVERRIDES={
+  "abominably":"The prisoners were treated {{abominably}}.",
+  "advertently":"She {{advertently}} left the detail out of the report.",
+  "ardently":"She {{ardently}} supported the proposal.",
+  "back down":"The company refused to {{back down}} during the talks.",
+  "biasedly":"The sample was {{biasedly}} selected.",
+  "bluntly":"The minister {{bluntly}} rejected the proposal.",
+  "bump into":"You may {{bump into}} an old friend there.",
+  "clear off":"The clouds may {{clear off}} by noon.",
+  "clear out":"Residents were asked to {{clear out}} the building.",
+  "clash with":"The new rule may {{clash with}} existing laws.",
+  "come across":"Researchers may {{come across}} useful evidence.",
+  "come down with":"Several students may {{come down with}} the flu.",
+  "come out of":"The country may {{come out of}} recession soon.",
+  "concurrently":"The two studies were conducted {{concurrently}}.",
+  "confer":"The board may {{confer}} before making a decision.",
+  "consciously":"She {{consciously}} avoided the topic.",
+  "compulsively":"He {{compulsively}} checked the door.",
+  "decline":"Demand may {{decline}} over time.",
+  "deficiently":"The report describes a {{deficiently}} funded programme.",
+  "diligently":"The team worked {{diligently}} to collect data.",
+  "dispense with":"The new method can {{dispense with}} paper forms.",
+  "draw on":"The study may {{draw on}} earlier research.",
+  "dreadfully":"The roads were {{dreadfully}} unsafe.",
+  "end up":"Some workers may {{end up}} without jobs.",
+  "evenly":"The paint should be spread {{evenly}}.",
+  "exceptionally":"The region is {{exceptionally}} dry.",
+  "exhaustively":"The issue was not discussed {{exhaustively}} at the meeting.",
+  "explicitly":"The law {{explicitly}} prohibits the practice.",
+  "exponentially":"Demand grew {{exponentially}} over the decade.",
+  "fall apart":"The agreement may {{fall apart}} without support.",
+  "flawlessly":"The system worked {{flawlessly}} during the trial.",
+  "fluctuate":"Prices may {{fluctuate}} from month to month.",
+  "figuratively":"The phrase is used {{figuratively}} in this article.",
+  "get along":"The two groups may {{get along}} well.",
+  "go through":"The company had to {{go through}} several changes.",
+  "hold back":"A lack of funds may {{hold back}} progress.",
+  "inadvertently":"The change {{inadvertently}} affected local farmers.",
+  "inescapably":"The debate is {{inescapably}} political.",
+  "incessantly":"The machine ran {{incessantly}} throughout the night.",
+  "indefinitely":"The meeting was postponed {{indefinitely}}.",
+  "indiscriminately":"The chemicals were applied {{indiscriminately}}.",
+  "indisputably":"The policy was {{indisputably}} successful.",
+  "inexorably":"Costs continued to rise {{inexorably}}.",
+  "inextricably":"The two issues are {{inextricably}} linked.",
+  "innately":"Children are not {{innately}} afraid of strangers.",
+  "inquisitively":"The child looked at the machine {{inquisitively}}.",
+  "inseparably":"The two concepts are {{inseparably}} linked.",
+  "intuitively":"Users can {{intuitively}} understand the design.",
+  "irresolutely":"He acted {{irresolutely}} during the crisis.",
+  "leave out":"The report did not {{leave out}} any key facts.",
+  "lead up to":"Several small changes may {{lead up to}} a major shift.",
+  "make out":"It was difficult to {{make out}} the sign in the fog.",
+  "moderately":"Prices rose {{moderately}} last year.",
+  "obstinately":"The senator {{obstinately}} refused to change her position.",
+  "ostensibly":"The measure was {{ostensibly}} designed to protect workers.",
+  "overly":"The proposal is {{overly}} complex.",
+  "pass down":"Families often {{pass down}} traditions to children.",
+  "painstakingly":"Researchers {{painstakingly}} reviewed each record.",
+  "palpably":"The atmosphere became {{palpably}} tense.",
+  "phase out":"The city plans to {{phase out}} its old buses.",
+  "pin down":"Researchers tried to {{pin down}} the exact cause.",
+  "pile up":"Unanswered emails may {{pile up}} during the holiday.",
+  "plunge":"Temperatures may {{plunge}} overnight.",
+  "pull through":"The patient may {{pull through}} with treatment.",
+  "put down":"The author did not {{put down}} the idea.",
+  "reflect on":"The report asks readers to {{reflect on}} the evidence.",
+  "relentlessly":"The disease spread {{relentlessly}}.",
+  "reluctantly":"The company {{reluctantly}} agreed to the change.",
+  "respectful":"The discussion remained {{respectful}} throughout.",
+  "respectively":"The figures were 12 and 15, {{respectively}}.",
+  "run into":"Researchers may {{run into}} unexpected problems.",
+  "scrupulously":"The data were {{scrupulously}} checked.",
+  "seamlessly":"The two systems work {{seamlessly}} together.",
+  "sequentially":"The steps must be completed {{sequentially}}.",
+  "set aside":"The council may {{set aside}} funds for repairs.",
+  "seek out":"The researchers will {{seek out}} reliable sources.",
+  "slightly":"The temperature rose {{slightly}} overnight.",
+  "sort out":"The team worked to {{sort out}} the problem.",
+  "suspiciously":"The results were {{suspiciously}} similar.",
+  "stamp out":"The campaign aims to {{stamp out}} the disease.",
+  "stand for":"In this context, the letters {{stand for}} a longer phrase.",
+  "stick to":"The company will {{stick to}} its original plan.",
+  "subtle":"The report noted a {{subtle}} change in behaviour.",
+  "subside":"The tension may {{subside}} over time.",
+  "subtly":"The design was {{subtly}} changed.",
+  "take after":"The child seems to {{take after}} her mother.",
+  "tentatively":"The council {{tentatively}} approved the plan.",
+  "thrust on / upon":"The new duty was {{thrust upon}} local staff.",
+  "thrive":"Small businesses can {{thrive}} with steady support.",
+  "decently":"Workers should be paid {{decently}}.",
+  "unduly":"The delay did not {{unduly}} affect the project.",
+  "utterly":"The proposal was {{utterly}} rejected.",
+  "unequivocally":"The report {{unequivocally}} rejects the claim.",
+  "unevenly":"Rainfall is distributed {{unevenly}} across the region.",
+  "unfavourably":"The proposal was viewed {{unfavourably}}.",
+  "unilaterally":"The country acted {{unilaterally}}.",
+  "vehemently":"The residents {{vehemently}} opposed the plan.",
+  "virtually":"The two methods are {{virtually}} identical.",
+  "vividly":"She {{vividly}} remembers the event.",
+  "weigh up":"The committee will {{weigh up}} both options.",
+  "work out":"The team will {{work out}} a practical solution.",
+  "intermittently":"Rain fell {{intermittently}} throughout the night.",
+  "provisionally":"The committee {{provisionally}} accepted the offer.",
+  "impartially":"The committee reviewed each case {{impartially}}.",
+  "root out":"The team worked to {{root out}} corruption.",
+  "carry out":"The team will {{carry out}} a new survey.",
+  "amount to":"The extra costs may {{amount to}} a large sum.",
+  "astonish":"The findings may {{astonish}} many readers.",
+  "coincide":"The two events may {{coincide}} this year.",
+  "curtail":"The city plans to {{curtail}} unnecessary spending.",
+  "diverge":"The two accounts may {{diverge}} over time.",
+  "engulf":"Floodwater may {{engulf}} nearby fields.",
+  "evoke":"The story may {{evoke}} strong emotions.",
+  "incur":"The company may {{incur}} additional costs.",
+  "overlap":"The two periods may {{overlap}}.",
+  "perplex":"The complex results may {{perplex}} new researchers.",
+  "proliferate":"New online services continue to {{proliferate}}.",
+  "prosecute":"Authorities may {{prosecute}} the suspect.",
+  "quarrel":"The neighbours may {{quarrel}} over the issue.",
+  "rear":"Farmers may {{rear}} livestock in the region.",
+  "retaliate":"The country may {{retaliate}} against the restrictions.",
+  "surmount":"The community can {{surmount}} this challenge.",
+  "eligible":"The candidate was {{eligible}} for financial support.",
+  "exclusively":"The service is available {{exclusively}} online.",
+  "incessant":"The region experienced {{incessant}} rainfall.",
+  "incompatible":"The new software is {{incompatible}} with older devices."
+};
+IMPORTED_REVIEW_WORDS.forEach(word=>{
+  if(word.ex.length<2){
+    const example=window.YDS_REVIEW_SHORT_EXAMPLES[word.w]||LIGHT_EXAMPLE_OVERRIDES[word.w];
+    if(!example)throw new Error(`Missing short example for ${word.w}`);
+    word.ex.push(typeof example==="string"?{en:example,tr:""}:example);
+  }
+});
 const LEGACY_DATA=DATA.slice();
 const LEGACY_WORDS=LEGACY_DATA.flatMap(day=>day.words);
 for(let offset=0;offset<IMPORTED_REVIEW_WORDS.length;offset+=20){
@@ -1315,8 +1458,6 @@ const MODES=[{id:"ogren",t:"Öğren"},{id:"kart",t:"Kartlar"},{id:"tekrar",t:"Te
 const KEY="yds-kelime-defteri-v1";
 const REVIEW_KEY="yds-kelime-defteri-review-v2";
 const REVIEW_DAYS=[1,3,7,14,30,60];
-const NEW_PER_DAY=20;
-const INITIAL_REVIEW_DAYS=7;
 let prog={};
 try{prog=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){prog={}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}}
@@ -1353,11 +1494,8 @@ if(!validDayKey(schedule.startDate))schedule.startDate=localDayKey(new Date());
 if(!schedule.done||typeof schedule.done!=="object"||Array.isArray(schedule.done))schedule.done={};
 if(!Array.isArray(schedule.extras))schedule.extras=[];
 if(!schedule.reviewStarts||typeof schedule.reviewStarts!=="object"||Array.isArray(schedule.reviewStarts))schedule.reviewStarts={};
+if(!schedule.completedDays||typeof schedule.completedDays!=="object"||Array.isArray(schedule.completedDays))schedule.completedDays={};
 if(!Number.isInteger(schedule.nextId)||schedule.nextId<1)schedule.nextId=1;
-if(schedule.day8StartConfigured!==true){
-  schedule.startDate=shiftDay(localDayKey(new Date()),-(INITIAL_REVIEW_DAYS-1));
-  schedule.day8StartConfigured=true;
-}
 function saveSchedule(){
   try{
     localStorage.setItem(REVIEW_KEY,JSON.stringify(schedule));
@@ -1370,6 +1508,12 @@ function saveSchedule(){
   }
 }
 saveSchedule();
+function scheduleKeyForWord(word){
+  const legacyIndex=LEGACY_WORDS.findIndex(item=>item.w===word.w);
+  if(legacyIndex>=0)return `legacy:${legacyIndex}`;
+  const newIndex=IMPORTED_REVIEW_WORDS.findIndex(item=>item.w===word.w);
+  return newIndex>=0?`new:${newIndex}`:null;
+}
 function dailyQueue(today=localDayKey(new Date())){
   const newEvents=[], reviewEvents=[];
   const addScheduledReviews=(word,index,group,key)=>{
@@ -1384,19 +1528,22 @@ function dailyQueue(today=localDayKey(new Date())){
   };
   LEGACY_WORDS.forEach((word,index)=>{
     const key=`legacy:${index}`;
-    const due=shiftDay(schedule.startDate,Math.floor(index*INITIAL_REVIEW_DAYS/LEGACY_WORDS.length));
-    if(due<=today&&!schedule.done[key])reviewEvents.push({
-      id:key,word,index,kind:"legacy",due,label:"İlk hafta tekrarı",scheduleKey:key
-    });
     addScheduledReviews(word,index,"legacy",key);
   });
   IMPORTED_REVIEW_WORDS.forEach((word,index)=>{
     const key=`new:${index}`;
-    const due=shiftDay(schedule.startDate,INITIAL_REVIEW_DAYS+Math.floor(index/NEW_PER_DAY));
-    if(due<=today&&!schedule.done[key])newEvents.push({
-      id:key,word,index,kind:"new",due,label:"Yeni kelime",scheduleKey:key
-    });
     addScheduledReviews(word,index,"new",key);
+  });
+  DATA.forEach(day=>{
+    const completedOn=schedule.completedDays[day.id];
+    if(!validDayKey(completedOn)||completedOn>today)return;
+    day.words.forEach((word,index)=>{
+      const id=`day:${day.id}:${index}`,scheduleKey=scheduleKeyForWord(word);
+      if(schedule.done[id]||(scheduleKey&&schedule.reviewStarts[scheduleKey]))return;
+      newEvents.push({
+        id,word,index,kind:"new",due:completedOn,label:`${day.label} tamamlandı`,scheduleKey
+      });
+    });
   });
   const extraEvents=schedule.extras
     .filter(extra=>extra&&typeof extra.id==="string"&&typeof extra.word==="string"&&validDayKey(extra.due)&&extra.due<=today&&!schedule.done[extra.id])
@@ -1419,8 +1566,6 @@ function nextScheduledDate(today=localDayKey(new Date())){
   const candidates=[];
   LEGACY_WORDS.forEach((word,index)=>{
     const key=`legacy:${index}`;
-    const due=shiftDay(schedule.startDate,Math.floor(index*INITIAL_REVIEW_DAYS/LEGACY_WORDS.length));
-    if(due>today&&!schedule.done[key])candidates.push(due);
     REVIEW_DAYS.forEach(offset=>{
       const startedOn=schedule.reviewStarts[key];
       const reviewDate=validDayKey(startedOn)?shiftDay(startedOn,offset):null;
@@ -1429,8 +1574,6 @@ function nextScheduledDate(today=localDayKey(new Date())){
   });
   IMPORTED_REVIEW_WORDS.forEach((word,index)=>{
     const key=`new:${index}`;
-    const due=shiftDay(schedule.startDate,INITIAL_REVIEW_DAYS+Math.floor(index/NEW_PER_DAY));
-    if(due>today&&!schedule.done[key])candidates.push(due);
     REVIEW_DAYS.forEach(offset=>{
       const startedOn=schedule.reviewStarts[key];
       const reviewDate=validDayKey(startedOn)?shiftDay(startedOn,offset):null;
@@ -1567,7 +1710,7 @@ function entry(w){
     <div class="pills">${w.syn.map(s=>`<span class="pill">${esc(s)}</span>`).join("")}
       ${w.ant.map(s=>`<span class="pill anti">≠ ${esc(s)}</span>`).join("")}</div>
     <div class="rowlbl">Örnek cümleler</div>
-    ${w.ex.map(e=>`<div class="ex"><div class="en">${bold(e.en)}${sayBtn(plain(e.en),"bare")}</div><div class="trn">${esc(e.tr)}</div></div>`).join("")}
+    ${w.ex.map(e=>`<div class="ex"><div class="en">${bold(e.en)}${sayBtn(plain(e.en),"bare")}</div>${e.tr?`<div class="trn">${esc(e.tr)}</div>`:""}</div>`).join("")}
     ${w.fam.length?`<div class="rowlbl">Kelime ailesi</div>
     <div class="fam">${w.fam.map(f=>`<i>${esc(f.split(" ")[0])}</i> ${esc(f.slice(f.indexOf(" ")+1))}`).join(" · ")}</div>`:""}
     <div class="tip"><span>İpucu</span>${esc(w.tip)}</div>
@@ -1580,7 +1723,7 @@ let reviewSessionDate="",reviewSessionEvents=[],reviewIndex=0;
 function getReviewSession(today=localDayKey(new Date())){
   if(reviewSessionDate!==today){
     reviewSessionDate=today;
-    reviewSessionEvents=dailyQueue(today);
+    reviewSessionEvents=shuffle(dailyQueue(today));
     reviewIndex=0;
     return reviewSessionEvents;
   }
@@ -1607,6 +1750,13 @@ function reviewScheduleHint(event,today=localDayKey(new Date())){
   const next=nextNormal?reviewDateLabel(nextNormal):null;
   if(!next&&!extraDates.length)return "Bu kart için başka tekrar planlanmadı.";
   return `Sonraki tekrar: ${[next&&`Normal ${next}`,extraDates.length&&`Ek ${extraDates.join(", ")}`].filter(Boolean).join(" · ")}`;
+}
+function dayCompletionPicker(){
+  const completedCount=DATA.filter(day=>validDayKey(schedule.completedDays[day.id])).length;
+  return `<details class="day-completion"><summary>Tamamlanan günler · ${completedCount}/${DATA.length}</summary>
+    <div class="day-completion-grid">${DATA.map(day=>`<label class="day-check">
+      <input type="checkbox" data-complete-day="${day.id}" ${schedule.completedDays[day.id]?"checked":""}>
+      <span>${esc(day.label)}</span></label>`).join("")}</div></details>`;
 }
 function viewKart(){
   const ws=scope();
@@ -1643,6 +1793,7 @@ function viewKart(){
 function viewReview(){
   const today=localDayKey(new Date()),queue=dailyQueue(today);
   const session=getReviewSession(today);
+  const completedDays=dayCompletionPicker();
   const completed=Object.values(schedule.done).filter(item=>item&&item.answeredOn===today).length;
   const reviews=queue.filter(item=>item.kind!=="new").length;
   const newWords=queue.length-reviews;
@@ -1651,14 +1802,14 @@ function viewReview(){
   if(!session.length){
     const next=nextScheduledDate(today);
     const nextText=next?`Sonraki planlı çalışma: ${new Date(`${next}T00:00:00.000Z`).toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})}.`:"Tüm kelimelerin planlı tekrarları tamamlandı.";
-    return `<div class="sect">${warning}${summary}<div class="empty">Bugünkü program tamamlandı. ${nextText}</div></div>`;
+    return `<div class="sect">${warning}${completedDays}${summary}<div class="empty">Bugünkü program tamamlandı. ${nextText}</div></div>`;
   }
   const event=session[reviewIndex],w=event.word,answer=schedule.done[event.id];
   const front=reviewDir==="en"?esc(w.w):esc(w.tr[0]);
   const fsub=reviewDir==="en"?(w.ipa?esc(w.ipa):"Kelime anlamını hatırla"):"Türkçe → İngilizce";
   const back=reviewDir==="en"?esc(w.tr.join(" · ")):esc(w.w);
   return `<div class="sect">
-    ${warning}${summary}
+    ${warning}${completedDays}${summary}
     <div class="cardbar">
       <button class="btn" id="review-dir">${reviewDir==="en"?"EN → TR":"TR → EN"}</button>
       <span class="counter">${event.kind==="new"?"Yeni kelime":event.kind==="legacy"?"İlk hafta tekrarı":event.kind==="review"?"Normal tekrar":"Ek tekrar"}</span>
@@ -1778,9 +1929,11 @@ function viewTest(){
 
 /* ——— render + olaylar ——— */
 function render(){
+  const dayCompletionOpen=document.querySelector(".day-completion")?.open||false;
   chrome();
   const v=document.getElementById("view");
   v.innerHTML=mode==="kart"?viewKart():mode==="tekrar"?viewReview():mode==="test"?viewTest():viewOgren();
+  if(dayCompletionOpen)v.querySelector(".day-completion")?.setAttribute("open","");
   const q=document.getElementById("q");
   if(q){q.addEventListener("input",e=>{query=e.target.value.toLowerCase();
     const list=scope().filter(w=>!query||w.w.includes(query)||w.tr.join(" ").toLowerCase().includes(query));
@@ -1790,6 +1943,30 @@ function toggleReviewCard(){
   reviewFlipped=!reviewFlipped;
   document.getElementById("review-flip")?.classList.toggle("open",reviewFlipped);
 }
+function setDayCompletion(dayId,completed){
+  const day=DATA.find(item=>item.id===dayId);
+  if(!day)return;
+  const key=String(dayId);
+  if(completed){
+    schedule.completedDays[key]=localDayKey(new Date());
+  }else{
+    const hasStarted=day.words.some((word,index)=>{
+      const scheduleKey=scheduleKeyForWord(word);
+      return schedule.done[`day:${dayId}:${index}`]||(scheduleKey&&schedule.reviewStarts[scheduleKey]);
+    });
+    if(hasStarted){render();return}
+    delete schedule.completedDays[key];
+  }
+  saveSchedule();
+  reviewSessionDate="";
+  reviewSessionEvents=[];
+  reviewIndex=0;
+  render();
+}
+document.addEventListener("change",e=>{
+  const input=e.target.closest("input[data-complete-day]");
+  if(input)setDayCompletion(+input.dataset.completeDay,input.checked);
+});
 document.addEventListener("click",e=>{
   const t=e.target.closest("button, .flip");
   if(!t) return;
@@ -1833,6 +2010,8 @@ document.addEventListener("keydown",e=>{
   }
 });
 render();
+const topHeader=document.querySelector("header.top");
+window.addEventListener("scroll",()=>topHeader.classList.toggle("is-scrolled",window.scrollY>24),{passive:true});
 </script>
 
 </body></html>
